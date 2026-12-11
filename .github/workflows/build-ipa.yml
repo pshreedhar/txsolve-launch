@@ -1,134 +1,40 @@
-name: Build iOS IPA
+name: Build Unsigned iOS IPA
 
 on:
   push:
-    branches: [ main ]
+    branches: [ main, master ]
   workflow_dispatch:
 
 jobs:
   build-ipa:
-    runs-on: macos-26 # Apple Silicon runner with recent Xcode installed
-
-    env:
-      PROJECT_PATH: TxSolve.xcodeproj
-      SCHEME: TxSolve
-      ARCHIVE_PATH: build/TxSolve.xcarchive
-      EXPORT_PATH: build/ipa
+    runs-on: macos-latest
 
     steps:
-      - name: Checkout repository
+      - name: Checkout txsolve-launch
         uses: actions/checkout@v4
 
-      - name: Select Xcode version
-        run: sudo xcode-select -s /Applications/Xcode.app/Contents/Developer
-
-      - name: Check signing secrets
-        id: signing_check
-        env:
-          HAS_CERT: ${{ secrets.BUILD_CERTIFICATE_BASE64 != '' && secrets.P12_PASSWORD != '' && secrets.PROVISION_PROFILE_BASE64 != '' && secrets.APPLE_TEAM_ID != '' && secrets.BUNDLE_ID != '' }}
-        run: echo "signed=${HAS_CERT}" >> "$GITHUB_OUTPUT"
-
-      - name: Install Apple certificate and provisioning profile
-        if: steps.signing_check.outputs.signed == 'true'
-        env:
-          BUILD_CERTIFICATE_BASE64: ${{ secrets.BUILD_CERTIFICATE_BASE64 }}
-          P12_PASSWORD: ${{ secrets.P12_PASSWORD }}
-          PROVISION_PROFILE_BASE64: ${{ secrets.PROVISION_PROFILE_BASE64 }}
-          KEYCHAIN_PASSWORD: ${{ secrets.KEYCHAIN_PASSWORD || 'temporary-keychain-pass' }}
+      - name: Build Unsigned Archive
         run: |
-          set -e
-          KEYCHAIN_PATH="$RUNNER_TEMP/build.keychain-db"
-          CERT_PATH="$RUNNER_TEMP/cert.p12"
-          PROFILE_PATH="$RUNNER_TEMP/profile.mobileprovision"
-
-          echo "$BUILD_CERTIFICATE_BASE64" | base64 --decode > "$CERT_PATH"
-          echo "$PROVISION_PROFILE_BASE64" | base64 --decode > "$PROFILE_PATH"
-
-          security create-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
-          security set-keychain-settings -lut 21600 "$KEYCHAIN_PATH"
-          security unlock-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
-
-          security import "$CERT_PATH" -k "$KEYCHAIN_PATH" -P "$P12_PASSWORD" -T /usr/bin/codesign -T /usr/bin/security
-          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
-          security list-keychains -d user -s "$KEYCHAIN_PATH" login.keychain-db
-
-          mkdir -p "$HOME/Library/MobileDevice/Provisioning Profiles"
-          cp "$PROFILE_PATH" "$HOME/Library/MobileDevice/Provisioning Profiles/"
-
-      - name: Create ExportOptions.plist
-        if: steps.signing_check.outputs.signed == 'true'
-        env:
-          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
-          BUNDLE_ID: ${{ secrets.BUNDLE_ID }}
-          PROVISION_NAME: ${{ secrets.PROVISION_PROFILE_NAME }}
-        run: |
-          mkdir -p build
-          cat <<EOF > build/ExportOptions.plist
-          <?xml version="1.0" encoding="UTF-8"?>
-          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-          <plist version="1.0">
-          <dict>
-            <key>method</key>
-            <string>release-testing</string>
-            <key>teamID</key>
-            <string>${APPLE_TEAM_ID}</string>
-            <key>signingStyle</key>
-            <string>manual</string>
-            <key>provisioningProfiles</key>
-            <dict>
-              <key>${BUNDLE_ID}</key>
-              <string>${PROVISION_NAME}</string>
-            </dict>
-          </dict>
-          </plist>
-          EOF
-
-      - name: Archive (Signed Sideload)
-        if: steps.signing_check.outputs.signed == 'true'
-        run: |
-          xcodebuild archive \
-            -project "$PROJECT_PATH" \
-            -scheme "$SCHEME" \
+          xcodebuild \
+            -project TxSolve.xcodeproj \
+            -scheme TxSolve \
             -configuration Release \
-            -destination "generic/platform=iOS" \
-            -archivePath "$ARCHIVE_PATH" \
-            CODE_SIGN_STYLE=Manual \
-            DEVELOPMENT_TEAM="${{ secrets.APPLE_TEAM_ID }}"
-
-      - name: Export IPA (Signed Sideload)
-        if: steps.signing_check.outputs.signed == 'true'
-        run: |
-          xcodebuild -exportArchive \
-            -archivePath "$ARCHIVE_PATH" \
-            -exportPath "$EXPORT_PATH" \
-            -exportOptionsPlist build/ExportOptions.plist
-
-      - name: Archive & Package Unsigned IPA
-        if: steps.signing_check.outputs.signed != 'true'
-        run: |
-          set -e
-          xcodebuild archive \
-            -project "$PROJECT_PATH" \
-            -scheme "$SCHEME" \
-            -configuration Release \
-            -destination "generic/platform=iOS" \
-            -archivePath "$ARCHIVE_PATH" \
-            CODE_SIGNING_ALLOWED=NO \
-            CODE_SIGNING_REQUIRED=NO \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -archivePath build/TxSolve.xcarchive \
+            archive \
             CODE_SIGN_IDENTITY="" \
-            AD_HOC_CODE_SIGNING_ALLOWED=NO
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=NO
 
-          APP_PATH=$(find "$ARCHIVE_PATH/Products/Applications" -name "*.app" -maxdepth 1 | head -n 1)
-          test -n "$APP_PATH"
+      - name: Package IPA for Sideloadly
+        run: |
+          mkdir -p build/Payload
+          cp -r build/TxSolve.xcarchive/Products/Applications/TxSolve.app build/Payload/
+          cd build && zip -r -y TxSolve.ipa Payload
 
-          mkdir -p "$EXPORT_PATH/Payload"
-          cp -R "$APP_PATH" "$EXPORT_PATH/Payload/"
-          (cd "$EXPORT_PATH" && zip -r -y "../TxSolve-unsigned.ipa" Payload)
-          mv build/TxSolve-unsigned.ipa "$EXPORT_PATH/TxSolve-unsigned.ipa"
-
-      - name: Upload IPA artifact
+      - name: Upload IPA Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: TxSolve-ipa
-          path: build/ipa/*.ipa
-          if-no-files-found: error
+          name: TxSolve-IPA
+          path: build/TxSolve.ipa
