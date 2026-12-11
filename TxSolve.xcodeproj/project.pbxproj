@@ -1,0 +1,28 @@
+// !$*UTF8*$!
+{
+archiveVersion = 1; classes = {}; objectVersion = 56;
+objects = {
+A00000000000000000000001 = {isa = PBXBuildFile; fileRef = B00000000000000000000001;};
+A00000000000000000000002 = {isa = PBXBuildFile; fileRef = B00000000000000000000002;};
+A00000000000000000000003 = {isa = PBXBuildFile; fileRef = B00000000000000000000003;};
+A00000000000000000000004 = {isa = PBXBuildFile; fileRef = B00000000000000000000004;};
+B00000000000000000000001 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>";};
+B00000000000000000000002 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>";};
+B00000000000000000000003 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeViewController.swift; sourceTree = "<group>";};
+B00000000000000000000004 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebViewController.swift; sourceTree = "<group>";};
+B00000000000000000000005 = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>";};
+B00000000000000000000006 = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = TxSolve.app; sourceTree = BUILT_PRODUCTS_DIR;};
+C00000000000000000000001 = {isa = PBXGroup; children = (C00000000000000000000002,C00000000000000000000003,); sourceTree = "<group>";};
+C00000000000000000000002 = {isa = PBXGroup; children = (B00000000000000000000001,B00000000000000000000002,B00000000000000000000003,B00000000000000000000004,B00000000000000000000005,); path = TxSolve; sourceTree = "<group>";};
+C00000000000000000000003 = {isa = PBXGroup; children = (B00000000000000000000006,); name = Products; sourceTree = "<group>";};
+D00000000000000000000001 = {isa = PBXNativeTarget; buildConfigurationList = E00000000000000000000002; buildPhases = (F00000000000000000000001,F00000000000000000000002,F00000000000000000000003,); buildRules = (); dependencies = (); name = TxSolve; productName = TxSolve; productReference = B00000000000000000000006; productType = "com.apple.product-type.application";};
+D00000000000000000000002 = {isa = PBXProject; attributes = {BuildIndependentTargetsInParallel = 1; LastUpgradeCheck = 1600; TargetAttributes = {D00000000000000000000001 = {CreatedOnToolsVersion = 16.0;};};}; buildConfigurationList = E00000000000000000000001; compatibilityVersion = "Xcode 14.0"; developmentRegion = en; mainGroup = C00000000000000000000001; productRefGroup = C00000000000000000000003; projectDirPath = ""; projectRoot = ""; targets = (D00000000000000000000001,);};
+F00000000000000000000001 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (A00000000000000000000001,A00000000000000000000002,A00000000000000000000003,A00000000000000000000004,); runOnlyForDeploymentPostprocessing = 0;};
+F00000000000000000000002 = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0;};
+F00000000000000000000003 = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0;};
+G00000000000000000000001 = {isa = XCBuildConfiguration; buildSettings = {INFOPLIST_FILE = TxSolve/Info.plist; GENERATE_INFOPLIST_FILE = NO; IPHONEOS_DEPLOYMENT_TARGET = 14.0; PRODUCT_BUNDLE_IDENTIFIER = com.txsolve.mobileapps; PRODUCT_NAME = "$(TARGET_NAME)"; SDKROOT = iphoneos; SWIFT_VERSION = 5.0; TARGETED_DEVICE_FAMILY = "1";}; name = Debug;};
+G00000000000000000000002 = {isa = XCBuildConfiguration; buildSettings = {INFOPLIST_FILE = TxSolve/Info.plist; GENERATE_INFOPLIST_FILE = NO; IPHONEOS_DEPLOYMENT_TARGET = 14.0; PRODUCT_BUNDLE_IDENTIFIER = com.txsolve.mobileapps; PRODUCT_NAME = "$(TARGET_NAME)"; SDKROOT = iphoneos; SWIFT_VERSION = 5.0; TARGETED_DEVICE_FAMILY = "1";}; name = Release;};
+E00000000000000000000001 = {isa = XCConfigurationList; buildConfigurations = (G00000000000000000000001,G00000000000000000000002,); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release;};
+E00000000000000000000002 = {isa = XCConfigurationList; buildConfigurations = (G00000000000000000000001,G00000000000000000000002,); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release;};
+}; rootObject = D00000000000000000000002;
+}
