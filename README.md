@@ -1,8 +1,8 @@
 # TxSolve Apps iOS project
 
 Home screen has two buttons:
-- StockRoI → https://www.txsolve.com/stockroi99
-- DeepPocket → https://www.txsolve.com/testdp
+- StockRoI → 
+- DeepPocket →
 
 Both pages open inside a native WKWebView.
 
